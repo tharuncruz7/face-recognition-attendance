@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Recognition Attendance System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #0d5ccc;
+      --success: #34a853;
+      --danger: #ea4335;
+      --warning: #fbbc04;
+      --bg: #f0f4f9;
+      --card: #ffffff;
+      --text: #202124;
+      --muted: #5f6368;
+      --border: #e0e0e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Inter", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .navbar { background: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: .75rem 1.5rem; }
+    .navbar-brand { font-size: 1.2rem; font-weight: 700; color: #fff !important; display: flex; align-items: center; gap: 10px; }
+    .navbar-brand i { font-size: 1.4rem; }
+    .nav-link { color: rgba(255,255,255,.85) !important; font-weight: 500; transition: color .2s; }
+    .nav-link:hover, .nav-link.active { color: #fff !important; }
+
+    .main-wrap { padding: 2rem 1rem; max-width: 1300px; margin: auto; }
+
+    .card { border: none; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.07); background: var(--card); overflow: hidden; }
+    .card-header { background: transparent; border-bottom: 1px solid var(--border); padding: 1.2rem 1.5rem; font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .card-header i { color: var(--primary); }
+
+    .stat-card { border-radius: 14px; padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 14px; background: var(--card); box-shadow: 0 2px 10px rgba(0,0,0,.06); border: none; }
+    .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .stat-icon.blue  { background: #e8f0fe; color: var(--primary); }
+    .stat-icon.green { background: #e6f4ea; color: var(--success); }
+    .stat-icon.amber { background: #fef7e0; color: #f59e0b; }
+    .stat-icon.red   { background: #fce8e6; color: var(--danger); }
+    .stat-label { font-size: .78rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+
+    .btn-action { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: .6rem 1.4rem; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background .2s, transform .1s; text-decoration: none; }
+    .btn-action:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+    .btn-action:active { transform: translateY(0); }
+    .btn-success-action { background: var(--success); }
+    .btn-success-action:hover { background: #2e8b47; }
+    .btn-gray { background: #5f6368; }
+    .btn-gray:hover { background: #4a4f54; }
+
+    .att-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .att-table th { background: #f8f9fa; padding: .75rem 1rem; font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 2px solid var(--border); }
+    .att-table td { padding: .7rem 1rem; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    .att-table tr:hover td { background: #f8fbff; }
+    .att-table tbody tr:last-child td { border-bottom: none; }
+
+    .badge-time { background: #e8f0fe; color: var(--primary); padding: 3px 10px; border-radius: 99px; font-size: .8rem; font-weight: 500; white-space: nowrap; }
+    .badge-roll { background: #e6f4ea; color: var(--success); padding: 3px 10px; border-radius: 99px; font-size: .8rem; font-weight: 500; }
+    .badge-date { background: #fef7e0; color: #b45309; padding: 3px 10px; border-radius: 99px; font-size: .78rem; font-weight: 500; white-space: nowrap; }
+    .badge-day  { background: #f3e8ff; color: #7e22ce; padding: 3px 10px; border-radius: 99px; font-size: .78rem; font-weight: 500; }
+
+    .form-label { font-weight: 600; font-size: .88rem; color: var(--text); margin-bottom: 5px; display: block; }
+    .form-control { border: 1.5px solid var(--border); border-radius: 10px; padding: .6rem .9rem; font-size: .9rem; transition: border-color .2s; width: 100%; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,.1); outline: none; }
+
+    .alert-custom { border-radius: 12px; padding: .9rem 1.2rem; font-size: .9rem; font-weight: 500; display: flex; align-items: center; gap: 10px; border: none; margin-bottom: 1.5rem; }
+    .alert-info-custom  { background: #e8f0fe; color: #1a56d6; }
+    .alert-error-custom { background: #fce8e6; color: #c5221f; }
+    .alert-ok-custom    { background: #e6f4ea; color: #1e7e34; }
+
+    .empty-state { padding: 2.5rem; text-align: center; color: var(--muted); }
+    .empty-state i { font-size: 2.5rem; margin-bottom: .75rem; color: #d0d5dd; display: block; }
+
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .table-wrap { max-height: 400px; overflow-y: auto; }
+
+    footer { background: var(--primary); color: rgba(255,255,255,.8); text-align: center; padding: 14px; margin-top: 40px; font-size: .82rem; }
+
+    @media (max-width: 576px) { .stat-value { font-size: 1.3rem; } }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">
+      <i class="fas fa-id-badge"></i> FaceAttend — SVEC
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <i class="fas fa-bars text-white"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-2 align-items-center">
+        <li class="nav-item"><a class="nav-link active" href="/"><i class="fas fa-home me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="/listusers"><i class="fas fa-users me-1"></i>Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="/export_csv"><i class="fas fa-download me-1"></i>Export CSV</a></li>
+        <li class="nav-item">
+          <span class="badge bg-light text-dark px-3 py-2" style="border-radius:99px;font-size:.8rem;">
+            <i class="fas fa-calendar-day me-1"></i>{{ datetoday2 }}
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main-wrap">
+
+  <!-- Alert -->
+  {% if mess %}
+  <div class="alert-custom
+    {% if 'success' in mess.lower() or 'taken' in mess.lower() or 'registered' in mess.lower() %}alert-ok-custom
+    {% elif 'error' in mess.lower() or 'no trained' in mess.lower() or 'could not' in mess.lower() or 'no model' in mess.lower() %}alert-error-custom
+    {% else %}alert-info-custom{% endif %}">
+    <i class="fas {% if 'success' in mess.lower() or 'taken' in mess.lower() or 'registered' in mess.lower() %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+    {{ mess }}
+  </div>
+  {% endif %}
+
+  <!-- Page Title -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h4 class="mb-0 fw-bold">Attendance Dashboard</h4>
+      <small class="text-muted"><i class="fas fa-calendar me-1"></i>{{ datetoday2 }}</small>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/start" class="btn-action btn-success-action" id="takeAttBtn">
+        <i class="fas fa-camera"></i> Take Attendance
+      </a>
+      <a href="/export_csv" class="btn-action btn-gray">
+        <i class="fas fa-file-csv"></i> Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div>
+          <div class="stat-label">Registered</div>
+          <div class="stat-value">{{ totalreg }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+        <div>
+          <div class="stat-label">Present Today</div>
+          <div class="stat-value">{{ l }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="fas fa-percentage"></i></div>
+        <div>
+          <div class="stat-label">Attendance Rate</div>
+          <div class="stat-value">
+            {% if totalreg > 0 %}{{ ((l / totalreg) * 100)|int }}%{% else %}—{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-brain"></i></div>
+        <div>
+          <div class="stat-label">Algorithm</div>
+          <div class="stat-value" style="font-size:1.1rem;">KNN + Haar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="row g-4">
+
+    <!-- Attendance Table -->
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header justify-content-between flex-wrap gap-2">
+          <span>
+            <i class="fas fa-list-check"></i> Today's Attendance
+            <span class="badge ms-2" style="background:#e8f0fe;color:var(--primary);border-radius:99px;font-size:.78rem;padding:3px 10px;">
+              {{ l }} present
+            </span>
+          </span>
+        </div>
+        <div class="table-wrap">
+          {% if l > 0 %}
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in range(l) %}
+              <tr>
+                <td style="color:var(--muted);font-weight:500;">{{ i+1 }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar">{{ names[i][0].upper() }}</div>
+                    <span style="font-weight:500;">{{ names[i] }}</span>
+                  </div>
+                </td>
+                <td><span class="badge-roll">{{ rolls[i] }}</span></td>
+                <td><span class="badge-date">{{ dates[i] }}</span></td>
+                <td><span class="badge-day">{{ days[i] }}</span></td>
+                <td><span class="badge-time">{{ times[i] }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="empty-state">
+            <i class="fas fa-user-clock"></i>
+            <p class="mb-0 mt-2">No attendance recorded yet today.<br>
+            <small>Click <strong>Take Attendance</strong> to begin.</small></p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="col-lg-5">
+
+      <!-- Register New User -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <i class="fas fa-user-plus"></i> Register New User
+        </div>
+        <div class="p-4">
+          <form action="/add" method="POST" enctype="multipart/form-data" id="reg-form">
+            <div class="mb-3">
+              <label class="form-label">Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="newusername"
+                     placeholder="e.g. TharunTej (no spaces)" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label">Roll / User ID <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" name="newuserid"
+                     placeholder="e.g. 12345" required>
+            </div>
+            <button type="submit" class="btn-action w-100 justify-content-center py-2">
+              <i class="fas fa-camera"></i> Capture & Register
+            </button>
+          </form>
+          <div class="mt-3 p-3" style="background:#f8f9fa;border-radius:10px;font-size:.82rem;color:var(--muted);">
+            <i class="fas fa-info-circle text-primary me-1"></i>
+            Camera opens automatically. Stay still &amp; face the camera.
+            <strong>10 photos</strong> captured automatically.
+            Press <kbd>ESC</kbd> to cancel.
+          </div>
+          <hr class="my-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span style="font-size:.85rem;color:var(--muted);">Total registered users</span>
+            <span style="font-weight:700;font-size:1.1rem;">{{ totalreg }}</span>
+          </div>
+          <a href="/listusers" class="btn-action btn-gray w-100 justify-content-center">
+            <i class="fas fa-users"></i> View All Users
+          </a>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="card">
+        <div class="card-header"><i class="fas fa-lightbulb"></i> Tips for Best Results</div>
+        <div class="p-4" style="font-size:.85rem;color:var(--muted);line-height:1.9;">
+          <div class="d-flex gap-2 mb-1">
+            <i class="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+            <span>Good lighting — face well lit from front</span>
+          </div>
+          <div class="d-flex gap-2 mb-1">
+            <i class="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+            <span>Look directly at camera at eye level</span>
+          </div>
+          <div class="d-flex gap-2 mb-1">
+            <i class="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+            <span>Name = no spaces (e.g. TharunTej)</span>
+          </div>
+          <div class="d-flex gap-2 mb-1">
+            <i class="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+            <span>ID = numbers only (e.g. 12345)</span>
+          </div>
+          <div class="d-flex gap-2">
+            <i class="fas fa-check-circle text-success mt-1 flex-shrink-0"></i>
+            <span>Press <kbd>ESC</kbd> to close camera window</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  Sri Venkateswara Engineering College, Tirupati &nbsp;|&nbsp; Dept of CSE &nbsp;|&nbsp;
+  B.Tech 2020–2024 &nbsp;|&nbsp; Guide: Mr. J. Shankar Babu M.Tech &nbsp;|&nbsp;
+  Team: N.Sunil &middot; N.Vaasavii &middot; N.Pavani &middot; P.Tharun Tej &middot; S.Umapathi
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById("reg-form").addEventListener("submit", function() {
+    const btn = this.querySelector("button[type=submit]");
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening Camera...';
+    btn.disabled = true;
+  });
+  document.getElementById("takeAttBtn").addEventListener("click", function() {
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting Camera...';
+  });
+</script>
+</body>
+</html>

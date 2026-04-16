@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registered Users — FaceAttend</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary:#1a73e8; --primary-dark:#0d5ccc;
+      --danger:#ea4335; --bg:#f0f4f9; --card:#ffffff;
+      --text:#202124; --muted:#5f6368; --border:#e0e0e0;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .navbar { background:var(--primary); box-shadow:0 2px 8px rgba(0,0,0,.15); padding:.75rem 1.5rem; }
+    .navbar-brand { font-size:1.2rem; font-weight:700; color:#fff!important; display:flex; align-items:center; gap:10px; }
+    .nav-link { color:rgba(255,255,255,.85)!important; font-weight:500; }
+    .nav-link:hover { color:#fff!important; }
+    .main-wrap { padding:2rem 1rem; max-width:900px; margin:auto; }
+    .card { border:none; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,.07); }
+    .card-header { background:transparent; border-bottom:1px solid var(--border); padding:1.2rem 1.5rem; font-weight:600; font-size:1rem; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .card-header i { color:var(--primary); }
+    .user-row { display:flex; align-items:center; padding:1rem 1.5rem; border-bottom:1px solid #f5f5f5; gap:14px; transition:background .15s; }
+    .user-row:hover { background:#f8fbff; }
+    .user-row:last-child { border-bottom:none; }
+    .user-avatar { width:44px; height:44px; border-radius:50%; background:var(--primary); color:#fff; font-weight:700; font-size:1rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .user-name { font-weight:600; font-size:.95rem; }
+    .user-roll { font-size:.8rem; color:var(--muted); }
+    .btn-del { background:none; border:1.5px solid var(--border); border-radius:8px; color:var(--muted); padding:.3rem .9rem; font-size:.8rem; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:5px; }
+    .btn-del:hover { background:var(--danger); color:#fff; border-color:var(--danger); }
+    .btn-back { background:var(--primary); color:#fff; border:none; border-radius:10px; padding:.55rem 1.3rem; font-weight:600; font-size:.9rem; display:inline-flex; align-items:center; gap:7px; text-decoration:none; transition:background .2s; }
+    .btn-back:hover { background:var(--primary-dark); color:#fff; }
+    .empty-state { padding:3rem; text-align:center; color:var(--muted); }
+    .empty-state i { font-size:3rem; color:#d0d5dd; margin-bottom:1rem; }
+    .badge-count { background:#e8f0fe; color:var(--primary); padding:3px 12px; border-radius:99px; font-size:.82rem; font-weight:600; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/"><i class="fas fa-id-badge"></i> FaceAttend</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <i class="fas fa-bars text-white"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-2">
+        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/listusers"><i class="fas fa-users me-1"></i>Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="/export_csv"><i class="fas fa-download me-1"></i>Export CSV</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="main-wrap">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 class="mb-0 fw-bold">Registered Users</h4>
+      <small class="text-muted">{{ datetoday2 }}</small>
+    </div>
+    <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span><i class="fas fa-users"></i> User Database</span>
+      <span class="badge-count">{{ l }} user{{ 's' if l != 1 else '' }}</span>
+    </div>
+    {% if l > 0 %}
+    {% for i in range(l) %}
+    <div class="user-row">
+      <div class="user-avatar">{{ names[i][0].upper() }}</div>
+      <div class="flex-grow-1">
+        <div class="user-name">{{ names[i] }}</div>
+        <div class="user-roll">ID: {{ rolls[i] }}</div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span style="font-size:.75rem;color:var(--muted);background:#f0f4f9;padding:3px 10px;border-radius:99px;">
+          <i class="fas fa-images me-1"></i>10 images
+        </span>
+        <button class="btn-del" onclick="confirmDelete('{{ userlist[i] }}', '{{ names[i] }}')">
+          <i class="fas fa-trash-alt"></i> Remove
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-user-slash d-block"></i>
+      <p class="mb-1 fw-600">No users registered yet</p>
+      <small>Go to Dashboard to add your first user.</small>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="delModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px;border:none;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Remove <strong id="del-name"></strong> from the system?<br>
+        <small class="text-muted">This will delete all face images and retrain the model.</small></p>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <a id="del-link" href="#" class="btn btn-danger">Yes, Remove</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function confirmDelete(userFolder, name) {
+    document.getElementById('del-name').textContent = name;
+    document.getElementById('del-link').href = `/deleteuser?user=${userFolder}`;
+    new bootstrap.Modal(document.getElementById('delModal')).show();
+  }
+</script>
+</body>
+</html>
